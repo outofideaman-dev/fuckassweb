@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Cổng thông tin học phần{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/search_dropdown.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/public.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body>
+    <!--{% include 'components/navbar.html' %}-->
+    {% include 'components/flash_messages.html' %}
+    <main class="page-main">
+      {% block content %}{% endblock %}
+    </main>
+    {% include 'components/footer.html' %}
+    <!--<script src="{{ url_for('static', filename='js/navbar-search.js') }}"></script>-->
+    <script src="{{ url_for('static', filename='js/courses-filter.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+  </body>
+</html>

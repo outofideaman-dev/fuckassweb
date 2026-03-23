@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{% if form_mode == 'create' %}Tạo khoa/viện{% else %}Sửa khoa/viện{% endif %}{% endblock %}
+{% block content %}
+<section class="page-container admin-layout">
+  {% include 'components/admin_sidebar.html' %}
+  <div class="card stack">
+    <div><h2>{% if form_mode == 'create' %}Thông tin khoa/viện{% else %}Chỉnh sửa khoa/viện{% endif %}</h2><p class="muted">Dùng biểu mẫu này để quản lý mã khoa, tên khoa/viện và thông tin mô tả.</p></div>
+    <form method="post" class="stack">
+      <div class="form-grid form-grid--2"><div><label for="code">Mã khoa/viện</label><input type="text" id="code" name="code" required value="{{ department.code if department else '' }}"></div><div><label for="name">Tên khoa/viện</label><input type="text" id="name" name="name" required value="{{ department.name if department else '' }}"></div></div>
+      <div><label for="address">Địa chỉ</label><input type="text" id="address" name="address" value="{{ department.address if department else '' }}"></div>
+      <div><label for="description">Mô tả</label><textarea id="description" name="description">{{ department.description if department else '' }}</textarea></div>
+      <div class="form-actions card card--soft"><button class="btn btn--primary" type="submit">{% if form_mode == 'create' %}Tạo khoa/viện{% else %}Lưu thay đổi{% endif %}</button><a class="btn" href="{{ url_for('admin.department_list') }}">Hủy</a></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

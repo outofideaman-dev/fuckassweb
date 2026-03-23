@@ -1,0 +1,8 @@
+<aside class="card admin-sidebar">
+  <nav class="admin-nav" aria-label="Điều hướng quản trị">
+    <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}is-active{% endif %}">Bảng điều khiển</a>
+    <a href="{{ url_for('admin.course_list') }}" class="{% if request.endpoint in ['admin.course_list', 'admin.course_create', 'admin.course_edit'] %}is-active{% endif %}">Học phần</a>
+    <a href="{{ url_for('admin.lecturer_list') }}" class="{% if request.endpoint in ['admin.lecturer_list', 'admin.lecturer_create', 'admin.lecturer_edit'] %}is-active{% endif %}">Giảng viên</a>
+    <a href="{{ url_for('admin.department_list') }}" class="{% if request.endpoint in ['admin.department_list', 'admin.department_create', 'admin.department_edit'] %}is-active{% endif %}">Khoa/Viện</a>
+  </nav>
+</aside>

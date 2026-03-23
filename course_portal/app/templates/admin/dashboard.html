@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Bảng điều khiển quản trị{% endblock %}
+{% block content %}
+<section class="page-container admin-layout">
+  {% include 'components/admin_sidebar.html' %}
+  <div class="stack">
+    <div class="page-header">
+      <div>
+        <h2>Bảng điều khiển quản trị</h2>
+        <p>Tổng quan nhanh dữ liệu học phần, giảng viên và khoa/viện.</p>
+      </div>
+    </div>
+
+    <div class="grid grid--3">
+      <div class="card stack">
+        <p class="muted" style="margin:0;">Học phần</p>
+        <p style="font-size: 32px; font-weight: 700; margin: 0;">{{ stats.courses }}</p>
+      </div>
+      <div class="card stack">
+        <p class="muted" style="margin:0;">Giảng viên</p>
+        <p style="font-size: 32px; font-weight: 700; margin: 0;">{{ stats.lecturers }}</p>
+      </div>
+      <div class="card stack">
+        <p class="muted" style="margin:0;">Khoa/Viện</p>
+        <p style="font-size: 32px; font-weight: 700; margin: 0;">{{ stats.departments }}</p>
+      </div>
+    </div>
+
+    <div class="card stack">
+      <div class="page-header">
+        <div>
+          <h3 style="margin:0;">Học phần cập nhật gần đây</h3>
+          <p class="muted" style="margin:4px 0 0;">Danh sách lấy từ thời điểm cập nhật gần nhất của học phần.</p>
+        </div>
+        <a class="btn" href="{{ url_for('admin.course_list') }}">Quản lý học phần</a>
+      </div>
+
+      {% if recent_courses %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã học phần</th>
+                <th>Tên học phần</th>
+                <th>Khoa/Viện</th>
+                <th>Cập nhật</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for course in recent_courses %}
+                <tr>
+                  <td>{{ course.course_code }}</td>
+                  <td>
+                    <strong>{{ course.name_vi }}</strong>
+                    {% if course.name_en %}<br><span class="muted">{{ course.name_en }}</span>{% endif %}
+                  </td>
+                  <td>{{ course.department.name if course.department else 'Chưa gán khoa/viện' }}</td>
+                  <td>{{ course.updated_at.strftime('%d/%m/%Y %H:%M') if course.updated_at else 'Chưa có' }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">Chưa có học phần nào trong hệ thống.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

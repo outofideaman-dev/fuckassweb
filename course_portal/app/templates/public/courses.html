@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Tra cứu học phần{% endblock %}
+
+{% block content %}
+<section class="page-container stack">
+  <div class="page-header">
+    <div>
+      <h2>Tra cứu học phần</h2>
+      <p>Tìm học phần theo tên, mã môn, khoa/viện và số tín chỉ.</p>
+    </div>
+  </div>
+
+  <div class="card stack">
+    <form method="get" action="/courses" class="toolbar">
+      <div class="field">
+        <label for="q">Từ khóa</label>
+        <input
+          type="text"
+          id="q"
+          name="q"
+          value="{{ filters.q or '' }}"
+          placeholder="Nhập tên hoặc mã học phần"
+        >
+      </div>
+
+      <div class="field">
+        <label for="department">Khoa/Viện</label>
+        <select id="department" name="department">
+          <option value="">Tất cả</option>
+          {% for department in department_rows %}
+            <option value="{{ department.code }}" {% if filters.department == department.code %}selected{% endif %}>
+              {{ department.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="credits">Số tín chỉ</label>
+        <select id="credits" name="credits">
+          <option value="">Tất cả</option>
+          {% for credit_value in [1, 2, 3, 4, 5] %}
+            <option value="{{ credit_value }}" {% if filters.credits == credit_value %}selected{% endif %}>
+              {{ credit_value }} tín chỉ
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div style="display:flex; gap:10px; align-items:end; flex-wrap:wrap;">
+        <button class="btn btn--primary" type="submit">Tìm kiếm</button>
+        <a class="btn" href="/courses">Đặt lại</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="page-header" style="margin-bottom:0;">
+    <div>
+      <h2 style="font-size:22px;">{{ course_rows|length }} học phần</h2>
+      <p>Danh sách kết quả tìm kiếm và lọc.</p>
+    </div>
+  </div>
+
+  {% if course_rows %}
+    <div class="grid grid--2">
+      {% for course in course_rows %}
+        <article class="card stack">
+          <div style="display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap;">
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <span class="chip">{{ course.course_code }}</span>
+              {% if course.department_name %}
+                <span class="muted">{{ course.department_name }}</span>
+              {% endif %}
+              {% if course.training_level %}
+                <span class="muted">{{ course.training_level }}</span>
+              {% endif %}
+              <span class="muted">{{ course.credits }} tín chỉ</span>
+            </div>
+          </div>
+
+          <div class="stack" style="gap:6px;">
+            <h3 style="margin:0;">
+              <a class="course-card__title-link" href="/courses/{{ course.course_code }}">
+                {{ course.name_vi }}
+              </a>
+            </h3>
+            {% if course.name_en %}
+              <p class="muted" style="margin:0;">{{ course.name_en }}</p>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <h3 style="margin-top:0;">Không tìm thấy học phần phù hợp</h3>
+      <p class="muted">Thử đổi từ khóa hoặc quay lại bộ lọc rộng để xem tất cả học phần.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

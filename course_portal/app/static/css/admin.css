@@ -1,0 +1,55 @@
+.admin-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.admin-sidebar {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-nav a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--text);
+}
+
+.admin-nav a.is-active,
+.admin-nav a:hover {
+  background: var(--primary-soft);
+  text-decoration: none;
+}
+
+.admin-stat-card h3 {
+  margin-top: 0;
+}
+
+.admin-stat-card p {
+  font-size: 28px;
+  margin: 0;
+}
+
+.admin-actions-inline {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    position: static;
+  }
+}

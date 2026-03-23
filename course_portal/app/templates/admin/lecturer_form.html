@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{% if form_mode == 'create' %}Tạo giảng viên{% else %}Sửa giảng viên{% endif %}{% endblock %}
+{% block content %}
+<section class="page-container admin-layout">
+  {% include 'components/admin_sidebar.html' %}
+  <div class="card stack">
+    <div>
+      <h2>{% if form_mode == 'create' %}Thông tin giảng viên{% else %}Chỉnh sửa giảng viên{% endif %}</h2>
+      <p class="muted">Các trường cơ bản dùng để quản lý và gán giảng viên vào học phần.</p>
+    </div>
+    <form method="post" class="stack">
+      <div class="form-grid form-grid--2"><div><label for="full_name">Họ tên</label><input type="text" id="full_name" name="full_name" required value="{{ lecturer.full_name if lecturer else '' }}"></div><div><label for="email">Email</label><input type="email" id="email" name="email" value="{{ lecturer.email if lecturer else '' }}" placeholder="Có thể để trống và cập nhật sau nếu chưa có email."></div></div>
+      <div class="form-grid form-grid--2"><div><label for="department_id">Khoa/Viện</label><select id="department_id" name="department_id"><option value="">Chọn khoa/viện</option>{% for department in departments %}<option value="{{ department.id }}" {% if lecturer and lecturer.department_id == department.id %}selected{% endif %}>{{ department.name }}</option>{% endfor %}</select></div></div>
+      <div class="form-actions card card--soft"><button class="btn btn--primary" type="submit">{% if form_mode == 'create' %}Tạo giảng viên{% else %}Lưu thay đổi{% endif %}</button><a class="btn" href="{{ url_for('admin.lecturer_list') }}">Hủy</a></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

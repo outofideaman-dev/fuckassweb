@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Quản lý giảng viên{% endblock %}
+{% block content %}
+<section class="page-container admin-layout">
+  {% include 'components/admin_sidebar.html' %}
+  <div class="stack">
+    <div class="page-header"><div><h2>Quản lý giảng viên</h2><p>Tạo, sửa và xóa giảng viên trong hệ thống.</p></div><a class="btn btn--primary" href="{{ url_for('admin.lecturer_create') }}">Tạo giảng viên</a></div>
+    <div class="card"><form method="get" action="{{ url_for('admin.lecturer_list') }}" class="toolbar"><div class="field"><label for="q">Tìm giảng viên</label><input type="text" id="q" name="q" value="{{ query or '' }}" placeholder="Nhập tên, email hoặc khoa/viện"></div><div><button class="btn btn--primary" type="submit">Tìm</button></div></form></div>
+    <div class="card">{% if lecturers %}<div class="table-wrap"><table><thead><tr><th>Họ tên</th><th>Email</th><th>Khoa/Viện</th><th>Thao tác</th></tr></thead><tbody>{% for lecturer in lecturers %}<tr><td>{{ lecturer.full_name }}</td><td>{{ lecturer.email or 'Chưa có email' }}</td><td>{{ lecturer.department.name if lecturer.department else 'Chưa gán khoa/viện' }}</td><td><div class="admin-actions-inline"><a href="{{ url_for('admin.lecturer_edit', lecturer_id=lecturer.id) }}">Sửa</a><form method="post" action="{{ url_for('admin.lecturer_delete', lecturer_id=lecturer.id) }}" class="inline-form"><button type="submit" class="link-button link-button--danger">Xóa</button></form></div></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">Chưa có giảng viên phù hợp.</p>{% endif %}</div>
+  </div>
+</section>
+{% endblock %}

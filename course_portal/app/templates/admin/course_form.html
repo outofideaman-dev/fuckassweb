@@ -1,0 +1,457 @@
+
+{% extends 'base.html' %}
+{% set current_version = course.current_version if course else none %}
+{% block title %}{% if form_mode == 'create' %}Tạo học phần{% else %}Sửa học phần{% endif %}{% endblock %}
+{% block content %}
+<section class="page-container admin-layout">
+  {% include 'components/admin_sidebar.html' %}
+  <div class="stack">
+    <div class="page-header">
+      <div>
+        <h2>{% if form_mode == 'create' %}Tạo học phần{% else %}Sửa học phần{% endif %}</h2>
+        <p>Biểu mẫu quản lý đầy đủ các thông tin học phần hiện có trong hệ thống.</p>
+      </div>
+      <div class="page-header__actions">
+        <a class="btn" href="{{ url_for('admin.course_list') }}">Quay lại danh sách</a>
+        {% if course %}
+          <a class="btn btn--secondary" href="{{ url_for('public.course_detail', course_code=course.course_code) }}">Xem phía sinh viên</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <form method="post" class="stack">
+      <section class="card form-section stack">
+        <div class="form-section__header">
+          <div>
+            <h3 class="form-section__title">Thông tin cơ bản</h3>
+            <p class="form-section__subtitle">Những thông tin định danh chính của học phần.</p>
+          </div>
+        </div>
+
+        <div class="form-grid form-grid--two">
+          <div class="field-group">
+            <label for="course_code">Mã học phần</label>
+            <input type="text" id="course_code" name="course_code" required value="{{ course.course_code if course else '' }}">
+          </div>
+          <div class="field-group">
+            <label for="credits">Số tín chỉ</label>
+            <input type="number" id="credits" name="credits" min="0" value="{{ course.credits if course else 0 }}">
+          </div>
+        </div>
+
+        <div class="form-grid form-grid--two">
+          <div class="field-group">
+            <label for="name_vi">Tên học phần (VI)</label>
+            <input type="text" id="name_vi" name="name_vi" required value="{{ course.name_vi if course else '' }}">
+          </div>
+          <div class="field-group">
+            <label for="name_en">Tên học phần (EN)</label>
+            <input type="text" id="name_en" name="name_en" value="{{ course.name_en if course else '' }}">
+          </div>
+        </div>
+
+        <div class="form-grid form-grid--two">
+          <div class="field-group">
+            <label for="department_id">Khoa/Viện phụ trách</label>
+            <select id="department_id" name="department_id">
+              <option value="">Chọn khoa/viện</option>
+              {% for department in departments %}
+                <option value="{{ department.id }}" {% if course and course.department_id == department.id %}selected{% endif %}>{{ department.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="training_level">Trình độ đào tạo</label>
+            <input type="text" id="training_level" name="training_level" value="{{ course.training_level if course else '' }}" placeholder="Ví dụ: Đại học">
+          </div>
+        </div>
+
+        <div class="form-grid form-grid--two">
+          <div class="field-group">
+            <label for="version_name">Phiên bản hiện hành</label>
+            <input type="text" id="version_name" name="version_name" value="{{ current_version.version_name if current_version else '1.0' }}" placeholder="Ví dụ: 2025.1">
+          </div>
+          <div class="field-group">
+            <label for="adjusted_time">Thời điểm hiệu chỉnh</label>
+            <input type="text" id="adjusted_time" name="adjusted_time" value="{{ current_version.adjusted_time if current_version else '' }}" placeholder="Ví dụ: Tháng 08/2025">
+            <p class="section-note">Mốc này nên nhập thủ công theo lần hiệu chỉnh đề cương, không tự động lấy theo thời điểm sửa cuối cùng.</p>
+          </div>
+        </div>
+
+        <div class="form-grid form-grid--two">
+          <div class="field-group form-grid__span-2">
+            <label for="decision_note">Ghi chú phê duyệt</label>
+            <input type="text" id="decision_note" name="decision_note" value="{{ current_version.decision_note if current_version else '' }}" placeholder="Ví dụ: Ban hành theo quyết định số ...">
+          </div>
+        </div>
+
+        <div class="form-grid form-grid--three">
+          <div class="field-group">
+            <label for="class_hours">Số giờ lý thuyết</label>
+            <input type="number" id="class_hours" name="class_hours" min="0" value="{{ course.class_hours if course and course.class_hours is not none else '' }}">
+          </div>
+          <div class="field-group">
+            <label for="practice_hours">Số giờ thực hành</label>
+            <input type="number" id="practice_hours" name="practice_hours" min="0" value="{{ course.practice_hours if course and course.practice_hours is not none else '' }}">
+          </div>
+          <div class="field-group">
+            <label for="self_study_hours">Số giờ tự học</label>
+            <input type="number" id="self_study_hours" name="self_study_hours" min="0" value="{{ course.self_study_hours if course and course.self_study_hours is not none else '' }}">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="description">Mô tả học phần</label>
+          <textarea id="description" name="description" rows="5" data-auto-resize>{{ course.description if course else '' }}</textarea>
+          <p class="section-note">Đây là đoạn mô tả chính của học phần, hiển thị thành các đoạn văn ở trang chi tiết.</p>
+        </div>
+      </section>
+
+      <section class="card form-section stack" data-repeater>
+        <div class="form-section__header">
+          <div>
+            <h3 class="form-section__title">Nội dung chính</h3>
+            <p class="form-section__subtitle">Thêm, bớt và sắp xếp từng ý nội dung chính. Mỗi ô sẽ hiển thị thành một dòng bắt đầu bằng dấu "-".</p>
+          </div>
+          <button type="button" class="btn btn--secondary" data-repeater-add>Thêm ý nội dung</button>
+        </div>
+        <div class="repeater__list" data-repeater-list>
+          {% for item in form_seed.main_content_items %}
+            <div class="repeater__item" data-repeater-item>
+              <div class="repeater__item-header">
+                <h4 class="repeater__item-title" data-repeater-item-title>Nội dung</h4>
+                <button type="button" class="link-button" data-repeater-remove>Xóa</button>
+              </div>
+              <div class="field-group">
+                <label>Mục nội dung</label>
+                <input type="text" name="main_content_item[]" value="{{ item }}">
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <template data-repeater-template>
+          <div class="repeater__item" data-repeater-item>
+            <div class="repeater__item-header">
+              <h4 class="repeater__item-title" data-repeater-item-title>Nội dung</h4>
+              <button type="button" class="link-button" data-repeater-remove>Xóa</button>
+            </div>
+            <div class="field-group">
+              <label>Mục nội dung</label>
+              <input type="text" name="main_content_item[]">
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <section class="card form-section stack" data-selection-panel="lecturers">
+        <div class="form-section__header">
+          <div>
+            <h3 class="form-section__title">Giảng viên phụ trách / tham gia</h3>
+            <p class="form-section__subtitle">Chọn một hoặc nhiều giảng viên tham gia phiên bản hiện hành.</p>
+          </div>
+        </div>
+        <div class="selection-panel__tools">
+          <input class="selection-panel__filter" type="text" placeholder="Tìm giảng viên theo tên, email hoặc khoa/viện..." data-selection-filter>
+          <div class="selection-panel__count" data-selection-count>0 đã chọn</div>
+        </div>
+        <div class="selection-list selection-list--lecturers">
+          {% set selected_lecturer_ids = current_version.lecturers | map(attribute='id') | list if current_version else [] %}
+          {% for lecturer in lecturers %}
+            <label class="selection-item {% if lecturer.id in selected_lecturer_ids %}is-selected{% endif %}" data-selection-item data-search="{{ lecturer.full_name }} {{ lecturer.email or '' }} {{ lecturer.department.name if lecturer.department else '' }}">
+              <input class="selection-item__check" type="checkbox" name="lecturer_ids[]" value="{{ lecturer.id }}" {% if lecturer.id in selected_lecturer_ids %}checked{% endif %} data-preview-title="{{ lecturer.full_name }}" data-preview-meta="{{ lecturer.department.name if lecturer.department else 'Chưa gán khoa/viện' }}">
+              <span class="selection-item__body">
+                <span class="selection-item__title">{{ lecturer.full_name }}</span>
+                <span class="selection-item__meta">{{ lecturer.department.name if lecturer.department else 'Chưa gán khoa/viện' }}</span>
+                <span class="selection-item__hint">{{ lecturer.email or 'Chưa có email' }}</span>
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+        <div class="selection-panel__empty" data-selection-empty hidden>Không tìm thấy giảng viên phù hợp.</div>
+        <div class="selection-preview">
+          <div class="selection-preview__header">
+            <h4 class="selection-preview__title">Giảng viên đã chọn</h4>
+            <span class="selection-preview__count" data-selection-preview-count>0 mục</span>
+          </div>
+          <div class="selection-preview__list" data-selection-preview-list></div>
+          <div class="selection-preview__empty" data-selection-preview-empty>Chưa chọn giảng viên nào.</div>
+        </div>
+      </section>
+
+      <section class="card form-section stack" data-selection-panel="courses">
+        <div class="form-section__header">
+          <div>
+            <h3 class="form-section__title">Học phần tiên quyết</h3>
+            <p class="form-section__subtitle">Chọn các học phần cần hoàn thành trước khi học học phần này.</p>
+          </div>
+        </div>
+        <div class="selection-panel__tools">
+          <input class="selection-panel__filter" type="text" placeholder="Tìm theo mã học phần hoặc tên học phần..." data-selection-filter>
+          <div class="selection-panel__count" data-selection-count>0 đã chọn</div>
+        </div>
+        <div class="selection-list selection-list--courses">
+          {% set selected_prerequisite_ids = course.prerequisites | map(attribute='id') | list if course else [] %}
+          {% for item in prerequisite_courses %}
+            <label class="selection-item {% if item.id in selected_prerequisite_ids %}is-selected{% endif %}" data-selection-item data-search="{{ item.course_code }} {{ item.name_vi }} {{ item.department.name if item.department else '' }}">
+              <input class="selection-item__check" type="checkbox" name="prerequisite_ids[]" value="{{ item.id }}" {% if item.id in selected_prerequisite_ids %}checked{% endif %} data-preview-title="{{ item.course_code }} - {{ item.name_vi }}" data-preview-meta="{{ item.department.name if item.department else 'Chưa gán khoa/viện' }}">
+              <span class="selection-item__body">
+                <span class="selection-item__title">{{ item.course_code }} - {{ item.name_vi }}</span>
+                <span class="selection-item__meta">{{ item.department.name if item.department else 'Chưa gán khoa/viện' }}</span>
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+        <div class="selection-panel__empty" data-selection-empty hidden>Không tìm thấy học phần phù hợp.</div>
+        <div class="selection-preview">
+          <div class="selection-preview__header">
+            <h4 class="selection-preview__title">Học phần tiên quyết đã chọn</h4>
+            <span class="selection-preview__count" data-selection-preview-count>0 mục</span>
+          </div>
+          <div class="selection-preview__list" data-selection-preview-list></div>
+          <div class="selection-preview__empty" data-selection-preview-empty>Chưa chọn học phần tiên quyết nào.</div>
+        </div>
+      </section>
+
+      {% set version = current_version %}
+      <section class="card form-section stack" data-repeater>
+        <div class="form-section__header"><div><h3 class="form-section__title">Tài liệu học tập</h3><p class="form-section__subtitle">Khai báo giáo trình, tài liệu tham khảo và phần mềm hỗ trợ.</p></div><button type="button" class="btn btn--secondary" data-repeater-add>Thêm tài liệu</button></div>
+        <div class="repeater__list" data-repeater-list>
+          {% for resource in version.resources if version else [] %}
+            <div class="repeater__item" data-repeater-item>
+              <div class="repeater__item-header"><h4 class="repeater__item-title" data-repeater-item-title>Tài liệu</h4><button type="button" class="link-button" data-repeater-remove>Xóa</button></div>
+              <div class="form-grid form-grid--two">
+                <div class="field-group"><label>Loại tài liệu</label><select name="resource_type[]"><option value="textbook" {% if resource.resource_type == 'textbook' %}selected{% endif %}>Giáo trình</option><option value="reference" {% if resource.resource_type == 'reference' %}selected{% endif %}>Tài liệu tham khảo</option><option value="software" {% if resource.resource_type == 'software' %}selected{% endif %}>Phần mềm/Công cụ</option><option value="other" {% if resource.resource_type == 'other' %}selected{% endif %}>Khác</option></select></div>
+                <div class="field-group"><label>Tên tài liệu</label><input type="text" name="resource_title[]" value="{{ resource.title or '' }}"></div>
+              </div>
+              <div class="form-grid form-grid--two">
+                <div class="field-group"><label>Liên kết</label><input type="text" name="resource_link[]" value="{{ resource.link or '' }}"></div>
+                <div class="field-group"><label>Mô tả</label><input type="text" name="resource_content[]" value="{{ resource.content or '' }}"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <template data-repeater-template>
+          <div class="repeater__item" data-repeater-item>
+            <div class="repeater__item-header"><h4 class="repeater__item-title" data-repeater-item-title>Tài liệu</h4><button type="button" class="link-button" data-repeater-remove>Xóa</button></div>
+            <div class="form-grid form-grid--two">
+              <div class="field-group"><label>Loại tài liệu</label><select name="resource_type[]"><option value="textbook">Giáo trình</option><option value="reference">Tài liệu tham khảo</option><option value="software">Phần mềm/Công cụ</option><option value="other">Khác</option></select></div>
+              <div class="field-group"><label>Tên tài liệu</label><input type="text" name="resource_title[]"></div>
+            </div>
+            <div class="form-grid form-grid--two">
+              <div class="field-group"><label>Liên kết</label><input type="text" name="resource_link[]"></div>
+              <div class="field-group"><label>Mô tả</label><input type="text" name="resource_content[]"></div>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <section class="card form-section stack" data-repeater>
+        <div class="form-section__header"><div><h3 class="form-section__title">Mục tiêu học phần</h3><p class="form-section__subtitle">Các mục tiêu học phần.</p></div><button type="button" class="btn btn--secondary" data-repeater-add>Thêm mục tiêu</button></div>
+        <div class="repeater__list" data-repeater-list>
+          {% for goal in version.goals if version else [] %}
+          <div class="repeater__item" data-repeater-item>
+            <div class="repeater__item-header"><h4 class="repeater__item-title" data-repeater-item-title>Mục tiêu</h4><button type="button" class="link-button" data-repeater-remove>Xóa</button></div>
+            <div class="form-grid form-grid--two">
+              <div class="field-group"><label>Mã mục tiêu</label><input type="text" name="goal_code[]" value="{{ goal.goal_code or '' }}"></div>
+              <div class="field-group"><label>Mô tả mục tiêu</label><textarea name="goal_description[]" rows="3" data-auto-resize>{{ goal.description or '' }}</textarea></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <template data-repeater-template>
+          <div class="repeater__item" data-repeater-item>
+            <div class="repeater__item-header"><h4 class="repeater__item-title" data-repeater-item-title>Mục tiêu</h4><button type="button" class="link-button" data-repeater-remove>Xóa</button></div>
+            <div class="form-grid form-grid--two">
+              <div class="field-group"><label>Mã mục tiêu</label><input type="text" name="goal_code[]"></div>
+              <div class="field-group"><label>Mô tả mục tiêu</label><textarea name="goal_description[]" rows="3" data-auto-resize></textarea></div>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <section class="card form-section stack" data-repeater>
+        <div class="form-section__header">
+          <div>
+            <h3 class="form-section__title">Chuẩn đầu ra (CLO)</h3>
+            <p class="form-section__subtitle">Mỗi CLO là một dòng riêng. Cách sửa tiện nhất là giữ cấu trúc theo hàng: mục tiêu, mã CLO, mức độ, nhóm và mô tả.</p>
+          </div>
+          <button type="button" class="btn btn--secondary" data-repeater-add>Thêm CLO</button>
+        </div>
+        <div class="repeater__list" data-repeater-list>
+          {% for outcome in version.outcomes if version else [] %}
+          <div class="repeater__item" data-repeater-item>
+            <div class="repeater__item-header"><h4 class="repeater__item-title" data-repeater-item-title>CLO</h4><button type="button" class="link-button" data-repeater-remove>Xóa</button></div>
+            <div class="form-grid form-grid--four">
+              <div class="field-group"><label>Mục tiêu</label><input type="text" name="clo_goal_code[]" value="{{ outcome.goal_code or '' }}" placeholder="Ví dụ: CG1"></div>
+              <div class="field-group"><label>Mã CLO</label><input type="text" name="clo_code[]" value="{{ outcome.clo_code or '' }}"></div>
+              <div class="field-group"><label>Mức độ</label><input type="text" name="clo_level[]" value="{{ outcome.level or '' }}"></div>
+              <div class="field-group"><label>Nhóm CLO</label><input type="text" name="clo_outcome_group[]" value="{{ outcome.outcome_group or '' }}" placeholder="Ví dụ: Kiến thức"></div>
+            </div>
+            <div class="field-group"><label>Mô tả CLO</label><textarea name="clo_description[]" rows="3" data-auto-resize>{{ outcome.description or '' }}</textarea></div>
+          </div>
+          {% endfor %}
+        </div>
+        <template data-repeater-template>
+          <div class="repeater__item" data-repeater-item>
+            <div class="repeater__item-header"><h4 class="repeater__item-title" data-repeater-item-title>CLO</h4><button type="button" class="link-button" data-repeater-remove>Xóa</button></div>
+            <div class="form-grid form-grid--four">
+              <div class="field-group"><label>Mục tiêu</label><input type="text" name="clo_goal_code[]" placeholder="Ví dụ: CG1"></div>
+              <div class="field-group"><label>Mã CLO</label><input type="text" name="clo_code[]"></div>
+              <div class="field-group"><label>Mức độ</label><input type="text" name="clo_level[]"></div>
+              <div class="field-group"><label>Nhóm CLO</label><input type="text" name="clo_outcome_group[]" placeholder="Ví dụ: Kiến thức"></div>
+            </div>
+            <div class="field-group"><label>Mô tả CLO</label><textarea name="clo_description[]" rows="3" data-auto-resize></textarea></div>
+          </div>
+        </template>
+      </section>
+
+      <section class="card form-section stack" data-repeater>
+        <div class="form-section__header"><div><h3 class="form-section__title">Đánh giá học phần</h3><p class="form-section__subtitle">Các thành phần đánh giá hiện có và CLO liên quan.</p></div><button type="button" class="btn btn--secondary" data-repeater-add>Thêm đánh giá</button></div>
+        <div class="repeater__list" data-repeater-list>
+          {% for assessment in version.assessments if version else [] %}
+          <div class="repeater__item" data-repeater-item>
+            <div class="repeater__item-header"><h4 class="repeater__item-title" data-repeater-item-title>Đánh giá</h4><button type="button" class="link-button" data-repeater-remove>Xóa</button></div>
+            <div class="form-grid form-grid--three">
+              <div class="field-group"><label>Loại đánh giá</label><input type="text" name="assessment_type[]" value="{{ assessment.assessment_type or '' }}"></div>
+              <div class="field-group"><label>Thời điểm</label><input type="text" name="assessment_schedule[]" value="{{ assessment.schedule or '' }}"></div>
+              <div class="field-group"><label>Trọng số (%)</label><input type="number" name="assessment_weight[]" min="0" value="{{ assessment.weight if assessment.weight is not none else '' }}"></div>
+            </div>
+            <div class="field-group"><label>Nội dung đánh giá</label><textarea name="assessment_content[]" rows="3" data-auto-resize>{{ assessment.content or '' }}</textarea></div>
+            <div class="form-grid form-grid--two">
+              <div class="field-group"><label>CLO liên quan</label><input type="text" name="assessment_clos[]" value="{{ assessment.clos or '' }}"></div>
+              <div class="field-group"><label>CĐR CTĐT liên quan</label><input type="text" name="assessment_program_outcome[]" value="{{ assessment.program_outcome or '' }}"></div>
+            </div>
+            <div class="form-grid form-grid--two">
+              <div class="field-group"><label>Công cụ đánh giá</label><input type="text" name="assessment_tool[]" value="{{ assessment.assessment_tool or '' }}"></div>
+              <div class="field-group"><label>Tiêu chí đánh giá</label><textarea name="assessment_criteria[]" rows="3" data-auto-resize>{{ assessment.assessment_criteria or '' }}</textarea></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <template data-repeater-template>
+          <div class="repeater__item" data-repeater-item>
+            <div class="repeater__item-header"><h4 class="repeater__item-title" data-repeater-item-title>Đánh giá</h4><button type="button" class="link-button" data-repeater-remove>Xóa</button></div>
+            <div class="form-grid form-grid--three">
+              <div class="field-group"><label>Loại đánh giá</label><input type="text" name="assessment_type[]"></div>
+              <div class="field-group"><label>Thời điểm</label><input type="text" name="assessment_schedule[]"></div>
+              <div class="field-group"><label>Trọng số (%)</label><input type="number" name="assessment_weight[]" min="0"></div>
+            </div>
+            <div class="field-group"><label>Nội dung đánh giá</label><textarea name="assessment_content[]" rows="3" data-auto-resize></textarea></div>
+            <div class="form-grid form-grid--two">
+              <div class="field-group"><label>CLO liên quan</label><input type="text" name="assessment_clos[]"></div>
+              <div class="field-group"><label>CĐR CTĐT liên quan</label><input type="text" name="assessment_program_outcome[]"></div>
+            </div>
+            <div class="form-grid form-grid--two">
+              <div class="field-group"><label>Công cụ đánh giá</label><input type="text" name="assessment_tool[]"></div>
+              <div class="field-group"><label>Tiêu chí đánh giá</label><textarea name="assessment_criteria[]" rows="3" data-auto-resize></textarea></div>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <section class="card form-section stack" data-repeater>
+        <div class="form-section__header"><div><h3 class="form-section__title">Kế hoạch giảng dạy</h3><p class="form-section__subtitle">Khai báo các tuần học và hoạt động tương ứng.</p></div><button type="button" class="btn btn--secondary" data-repeater-add>Thêm tuần học</button></div>
+        <div class="repeater__list" data-repeater-list>
+          {% for lesson in version.lesson_plans if version else [] %}
+          <div class="repeater__item" data-repeater-item>
+            <div class="repeater__item-header"><h4 class="repeater__item-title" data-repeater-item-title>Tuần học</h4><button type="button" class="link-button" data-repeater-remove>Xóa</button></div>
+            <div class="form-grid form-grid--three">
+              <div class="field-group"><label>Tuần</label><input type="number" name="lesson_week_no[]" min="1" value="{{ lesson.week_no if lesson.week_no is not none else '' }}"></div>
+              <div class="field-group form-grid__span-2"><label>Chủ đề</label><input type="text" name="lesson_title[]" value="{{ lesson.title or '' }}"></div>
+            </div>
+            <div class="field-group"><label>Nội dung</label><textarea name="lesson_content[]" rows="3" data-auto-resize>{{ lesson.content or '' }}</textarea></div>
+            <div class="form-grid form-grid--two">
+              <div class="field-group"><label>Tài liệu đọc</label><textarea name="lesson_reading_material[]" rows="3" data-auto-resize>{{ lesson.reading_material or '' }}</textarea></div>
+              <div class="field-group"><label>Hoạt động dạy học</label><textarea name="lesson_teaching_activity[]" rows="3" data-auto-resize>{{ lesson.teaching_activity or '' }}</textarea></div>
+            </div>
+            <div class="form-grid form-grid--two">
+              <div class="field-group"><label>Đánh giá</label><input type="text" name="lesson_assessment[]" value="{{ lesson.assessment or '' }}"></div>
+              <div class="field-group"><label>CLO liên quan</label><input type="text" name="lesson_clos[]" value="{{ lesson.clos or '' }}"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <template data-repeater-template>
+          <div class="repeater__item" data-repeater-item>
+            <div class="repeater__item-header"><h4 class="repeater__item-title" data-repeater-item-title>Tuần học</h4><button type="button" class="link-button" data-repeater-remove>Xóa</button></div>
+            <div class="form-grid form-grid--three">
+              <div class="field-group"><label>Tuần</label><input type="number" name="lesson_week_no[]" min="1"></div>
+              <div class="field-group form-grid__span-2"><label>Chủ đề</label><input type="text" name="lesson_title[]"></div>
+            </div>
+            <div class="field-group"><label>Nội dung</label><textarea name="lesson_content[]" rows="3" data-auto-resize></textarea></div>
+            <div class="form-grid form-grid--two">
+              <div class="field-group"><label>Tài liệu đọc</label><textarea name="lesson_reading_material[]" rows="3" data-auto-resize></textarea></div>
+              <div class="field-group"><label>Hoạt động dạy học</label><textarea name="lesson_teaching_activity[]" rows="3" data-auto-resize></textarea></div>
+            </div>
+            <div class="form-grid form-grid--two">
+              <div class="field-group"><label>Đánh giá</label><input type="text" name="lesson_assessment[]"></div>
+              <div class="field-group"><label>CLO liên quan</label><input type="text" name="lesson_clos[]"></div>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <section class="card form-section stack">
+        <div class="form-section__header">
+          <div>
+            <h3 class="form-section__title">Quy định học phần</h3>
+            <p class="form-section__subtitle">Ba mục đầu là cố định và chỉ chỉnh được nội dung. Các mục phía sau có thể thêm, xóa hoặc đổi tên đề mục.</p>
+          </div>
+        </div>
+
+        {% for section in form_seed.regulation_fixed %}
+          <div class="field-group">
+            <label>{{ section.title }}</label>
+            <textarea name="regulation_fixed_content[]" rows="4" data-auto-resize>{{ section.content_text }}</textarea>
+          </div>
+        {% endfor %}
+
+        <section class="card card--soft form-section stack" data-repeater>
+          <div class="form-section__header">
+            <div>
+              <h3 class="form-section__title">Mục quy định bổ sung</h3>
+              <p class="form-section__subtitle">Các mục thêm sau 10.3 có thể chỉnh tên, nội dung, thêm mới hoặc xóa.</p>
+            </div>
+            <button type="button" class="btn btn--secondary" data-repeater-add>Thêm mục</button>
+          </div>
+          <div class="repeater__list" data-repeater-list>
+            {% for extra in form_seed.regulation_extras %}
+              <div class="repeater__item" data-repeater-item>
+                <div class="repeater__item-header"><h4 class="repeater__item-title" data-repeater-item-title>Mục bổ sung</h4><button type="button" class="link-button" data-repeater-remove>Xóa</button></div>
+                <div class="field-group">
+                  <label>Tiêu đề mục</label>
+                  <input type="text" name="regulation_extra_title[]" value="{{ extra.title }}">
+                </div>
+                <div class="field-group">
+                  <label>Nội dung mục</label>
+                  <textarea name="regulation_extra_content[]" rows="4" data-auto-resize>{{ extra.content_text }}</textarea>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <template data-repeater-template>
+            <div class="repeater__item" data-repeater-item>
+              <div class="repeater__item-header"><h4 class="repeater__item-title" data-repeater-item-title>Mục bổ sung</h4><button type="button" class="link-button" data-repeater-remove>Xóa</button></div>
+              <div class="field-group">
+                <label>Tiêu đề mục</label>
+                <input type="text" name="regulation_extra_title[]" placeholder="Ví dụ: 10.4. Quy định về ...">
+              </div>
+              <div class="field-group">
+                <label>Nội dung mục</label>
+                <textarea name="regulation_extra_content[]" rows="4" data-auto-resize></textarea>
+              </div>
+            </div>
+          </template>
+        </section>
+      </section>
+
+      <div class="form-actions card">
+        <button class="btn btn--primary" type="submit">{% if form_mode == 'create' %}Tạo học phần{% else %}Lưu thay đổi{% endif %}</button>
+        {% if course %}
+          <button class="btn btn--danger" type="submit" formmethod="post" formaction="{{ url_for('admin.course_delete', course_id=course.id) }}" data-confirm="Bạn có chắc chắn muốn xóa học phần này không?">Xóa học phần</button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

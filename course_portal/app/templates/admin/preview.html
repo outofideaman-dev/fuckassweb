@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Xem trước học phần{% endblock %}
+{% block content %}
+{% set current_version = current_version if current_version is defined else (course.current_version if course and course.current_version else none) %}
+<section class="page-container admin-layout">
+  {% include 'components/admin_sidebar.html' %}
+  <div class="stack">
+    <div class="page-header">
+      <div>
+        <h2>Xem trước học phần</h2>
+        <p>Trang này giúp kiểm tra nhanh nội dung trước khi chuyển sang giao diện phía người học.</p>
+      </div>
+      <div class="inline-actions">
+        {% if course %}
+          <a class="btn" href="{{ url_for('public.course_detail', course_code=course.course_code) }}">Mở trang công khai</a>
+        {% endif %}
+        <a class="btn" href="{{ url_for('admin.course_list') }}">Quay lại danh sách</a>
+      </div>
+    </div>
+
+    {% if course %}
+      <div class="card stack">
+        <div class="meta-list">
+          <span class="chip">{{ course.course_code }}</span>
+          <span>{{ course.department.name if course.department else 'Chưa gán khoa/viện' }}</span>
+          <span>{{ course.credits }} tín chỉ</span>
+          {% if current_version %}<span>Phiên bản {{ current_version.version_name }}</span>{% endif %}
+        </div>
+        <div>
+          <h3 style="margin:0 0 6px;">{{ course.name_vi }}</h3>
+          {% if course.name_en %}<p class="muted" style="margin:0;">{{ course.name_en }}</p>{% endif %}
+        </div>
+        <p style="margin:0;">{{ course.description or 'Chưa có mô tả học phần.' }}</p>
+      </div>
+
+      <div class="grid grid--2">
+        <section class="card stack">
+          <h3 class="section-title">Thông tin tổng quát</h3>
+          <ul class="list-clean">
+            <li><strong>Số giờ lý thuyết:</strong> {{ course.class_hours or 'Chưa cập nhật' }}</li>
+            <li><strong>Số giờ thực hành:</strong> {{ course.practice_hours or 'Chưa cập nhật' }}</li>
+            <li><strong>Số giờ tự học:</strong> {{ course.self_study_hours or 'Chưa cập nhật' }}</li>
+            <li><strong>Quy định học phần:</strong> {{ course.regulations or 'Chưa cập nhật' }}</li>
+          </ul>
+        </section>
+        <section class="card stack">
+          <h3 class="section-title">Giảng viên tham gia</h3>
+          {% if current_version and current_version.lecturers %}
+            <ul class="list-clean">
+              {% for lecturer in current_version.lecturers %}
+                <li><strong>{{ lecturer.full_name }}</strong><br><span class="muted">{{ lecturer.email or 'Chưa có email' }}</span></li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="muted">Chưa có giảng viên được gán cho phiên bản hiện hành.</p>
+          {% endif %}
+        </section>
+      </div>
+
+      <section class="card stack">
+        <h3 class="section-title">Nội dung chính</h3>
+        <p style="margin:0;">{{ course.main_content or 'Chưa cập nhật nội dung chính.' }}</p>
+      </section>
+
+      <div class="grid grid--2">
+        <section class="card stack">
+          <h3 class="section-title">Học phần tiên quyết</h3>
+          {% if course.prerequisites %}
+            <ul class="list-clean">
+              {% for item in course.prerequisites %}
+                <li>{{ item.course_code }} - {{ item.name_vi }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="muted">Chưa có học phần tiên quyết.</p>
+          {% endif %}
+        </section>
+        <section class="card stack">
+          <h3 class="section-title">Phiên bản hiện hành</h3>
+          {% if current_version %}
+            <ul class="list-clean">
+              <li><strong>Tên phiên bản:</strong> {{ current_version.version_name or 'Chưa cập nhật' }}</li>
+              <li><strong>Thời điểm hiệu chỉnh:</strong> {{ current_version.adjusted_time or 'Chưa cập nhật' }}</li>
+              <li><strong>Ghi chú phê duyệt:</strong> {{ current_version.decision_note or 'Chưa cập nhật' }}</li>
+            </ul>
+          {% else %}
+            <p class="muted">Chưa có phiên bản hiện hành.</p>
+          {% endif %}
+        </section>
+      </div>
+    {% else %}
+      <div class="card">
+        <h3 style="margin-top:0;">Chưa có dữ liệu để xem trước</h3>
+        <p class="muted">Khi route preview truyền vào đối tượng học phần, trang này sẽ hiển thị nội dung xem trước gần giống trang công khai.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

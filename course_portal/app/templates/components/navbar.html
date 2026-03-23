@@ -1,0 +1,28 @@
+{% set is_admin_page = request.endpoint and request.endpoint.startswith('admin.') %}
+<header class="site-header">
+  <div class="page-container site-header__inner">
+    <a href="{{ url_for('public.courses') }}" class="site-brand">
+      <div class="site-brand__logo">HP</div>
+      <div class="site-brand__text">
+        <h1>Cổng thông tin học phần</h1>
+        <span>Tra cứu và quản lý học phần</span>
+      </div>
+    </a>
+
+    <nav class="site-nav" aria-label="Điều hướng chính">
+      <a href="#" class="site-nav__item site-nav__item--placeholder">Quy chế học vụ</a>
+      <a href="#" class="site-nav__item site-nav__item--placeholder">Chương trình đào tạo</a>
+      <a href="#" class="site-nav__item site-nav__item--placeholder">Khoa/Viện</a>
+      <a href="#" class="site-nav__item site-nav__item--placeholder">Trường</a>
+    </nav>
+
+    <div class="site-header__actions">
+      {% if not is_admin_page %}
+        <div class="search-shell" id="course-search-shell">
+          <button type="button" class="search-toggle" id="course-search-toggle" aria-expanded="false" aria-controls="course-search-dropdown" aria-label="Mở tìm kiếm học phần">🔍</button>
+          {% include 'components/search_dropdown.html' %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</header>

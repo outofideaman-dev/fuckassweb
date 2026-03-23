@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}{{ course.course_code }} - {{ course.name_vi }}{% endblock %}
+{% block content %}
+{% set total_hours = (course.class_hours or 0) + (course.practice_hours or 0) + (course.self_study_hours or 0) %}
+
+<section class="page-container stack">
+  <div class="card stack">
+    <div class="meta-list">
+      <span class="chip">{{ course.course_code }}</span>
+      <span>{{ course.department_name or 'Chưa gán khoa/viện' }}</span>
+      <span>{{ course.credits }} tín chỉ</span>
+      {% if course.version_name %}<span>Phiên bản {{ course.version_name }}</span>{% endif %}
+    </div>
+    <div>
+      <h2 style="margin: 0 0 8px;">{{ course.name_vi }}</h2>
+      {% if course.name_en %}<p class="muted" style="margin: 0;">{{ course.name_en }}</p>{% endif %}
+    </div>
+    <p style="margin: 0;">{{ course.description or 'Chưa có mô tả học phần.' }}</p>
+    <div class="grid grid--3">
+      <div class="card">
+        <div class="muted">Phiên bản</div>
+        <strong>{{ course.version_name or '-' }}</strong>
+      </div>
+      <div class="card">
+        <div class="muted">Thời điểm hiệu chỉnh</div>
+        <strong>{{ course.adjusted_time or '-' }}</strong>
+      </div>
+      <div class="card">
+        <div class="muted">Tổng thời lượng</div>
+        <strong>{{ total_hours }} giờ</strong>
+      </div>
+    </div>
+    <div>
+      <a class="btn" href="/courses">Quay lại danh sách</a>
+    </div>
+  </div>
+
+  <div id="course-detail-lazy-root" class="stack" data-course-code="{{ course.course_code }}">
+    <section class="card detail-card" data-section="overview">
+      <h3 class="section-title">Thông tin tổng quát</h3>
+      <div class="detail-skeleton"><div class="detail-skeleton__line"></div><div class="detail-skeleton__line detail-skeleton__line--short"></div></div>
+    </section>
+
+    <section class="card detail-card" data-section="lecturers">
+      <h3 class="section-title">Giảng viên phụ trách</h3>
+      <div class="detail-skeleton"><div class="detail-skeleton__line"></div><div class="detail-skeleton__line detail-skeleton__line--short"></div></div>
+    </section>
+
+    <section class="card detail-card" data-section="resources">
+      <h3 class="section-title">Tài liệu học tập</h3>
+      <div class="detail-skeleton"><div class="detail-skeleton__line"></div><div class="detail-skeleton__line detail-skeleton__line--short"></div></div>
+    </section>
+
+    <section class="card detail-card" data-section="goals">
+      <h3 class="section-title">Mục tiêu học phần</h3>
+      <div class="detail-skeleton"><div class="detail-skeleton__line"></div><div class="detail-skeleton__line detail-skeleton__line--short"></div></div>
+    </section>
+
+    <section class="card detail-card" data-section="outcomes">
+      <h3 class="section-title">Chuẩn đầu ra (CLO)</h3>
+      <div class="detail-skeleton"><div class="detail-skeleton__line"></div><div class="detail-skeleton__line detail-skeleton__line--short"></div></div>
+    </section>
+
+    <section class="card detail-card" data-section="assessments">
+      <h3 class="section-title">Đánh giá học phần</h3>
+      <div class="detail-skeleton"><div class="detail-skeleton__line"></div><div class="detail-skeleton__line detail-skeleton__line--short"></div></div>
+    </section>
+
+    <section class="card detail-card" data-section="lesson-plans">
+      <h3 class="section-title">Kế hoạch giảng dạy</h3>
+      <div class="detail-skeleton"><div class="detail-skeleton__line"></div><div class="detail-skeleton__line detail-skeleton__line--short"></div></div>
+    </section>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{{ url_for('static', filename='js/course-detail-lazy.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Không tìm thấy{% endblock %}
+{% block content %}
+<section class="page-container">
+  <div class="card">
+    <h2>Không tìm thấy nội dung</h2>
+    <p class="muted">Tài nguyên bạn yêu cầu hiện không tồn tại hoặc đã bị xóa.</p>
+    <a class="btn" href="{{ url_for('public.courses') }}">Quay lại trang học phần</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Quản lý khoa/viện{% endblock %}
+{% block content %}
+<section class="page-container admin-layout">
+  {% include 'components/admin_sidebar.html' %}
+  <div class="stack">
+    <div class="page-header"><div><h2>Quản lý khoa/viện</h2><p>Tạo, sửa và xóa khoa/viện trong hệ thống.</p></div><a class="btn btn--primary" href="{{ url_for('admin.department_create') }}">Tạo khoa/viện</a></div>
+    <div class="card"><form method="get" action="{{ url_for('admin.department_list') }}" class="toolbar"><div class="field"><label for="q">Tìm khoa/viện</label><input type="text" id="q" name="q" value="{{ query or '' }}" placeholder="Nhập mã, tên hoặc địa chỉ"></div><div><button class="btn btn--primary" type="submit">Tìm</button></div></form></div>
+    <div class="card">{% if departments %}<div class="table-wrap"><table><thead><tr><th>Mã</th><th>Tên khoa/viện</th><th>Địa chỉ</th><th>Mô tả</th><th>Thao tác</th></tr></thead><tbody>{% for department in departments %}<tr><td>{{ department.code }}</td><td>{{ department.name }}</td><td>{{ department.address or '-' }}</td><td>{{ department.description or '-' }}</td><td><div class="admin-actions-inline"><a href="{{ url_for('admin.department_edit', department_id=department.id) }}">Sửa</a><form method="post" action="{{ url_for('admin.department_delete', department_id=department.id) }}" class="inline-form"><button type="submit" class="link-button link-button--danger">Xóa</button></form></div></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">Chưa có khoa/viện phù hợp.</p>{% endif %}</div>
+  </div>
+</section>
+{% endblock %}
